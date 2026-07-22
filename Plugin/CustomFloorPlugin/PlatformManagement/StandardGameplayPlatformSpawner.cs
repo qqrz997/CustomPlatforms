@@ -12,14 +12,14 @@ public sealed class StandardGameplayPlatformSpawner : IPlatformSpawner, IInitial
     private readonly PlatformManager _platformManager;
     private readonly DiContainer _container;
     private readonly IEnvironmentHider _environmentHider;
-    private readonly StandardLevelScenesTransitionSetupDataSO _scenesTransitionSetupData;
+    private readonly StandardLevelScenesTransitionSetupData _scenesTransitionSetupData;
     private readonly PluginConfig _config;
 
     public StandardGameplayPlatformSpawner(
         PlatformManager platformManager,
         DiContainer container,
         IEnvironmentHider environmentHider,
-        StandardLevelScenesTransitionSetupDataSO scenesTransitionSetupData,
+        StandardLevelScenesTransitionSetupData scenesTransitionSetupData,
         PluginConfig config)
     {
         _platformManager = platformManager;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 
@@ -10,6 +11,7 @@ using JetBrains.Annotations;
 using SiraUtil.Logging;
 
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 
 namespace CustomFloorPlugin;
@@ -21,17 +23,11 @@ namespace CustomFloorPlugin;
 public class PlatformLoader
 {
     private readonly SiraLog _siraLog;
-    private readonly BloomPrePassRendererSO _bloomPrepassRenderer;
-    private readonly BloomPrePassEffectContainerSO _bloomPrePassEffectContainer;
-    private readonly Dictionary<string, Task<CustomPlatform?>> _pathTaskPairs;
+    private readonly Dictionary<string, Task<CustomPlatform?>> _pathTaskPairs = [];
 
-
-    public PlatformLoader(SiraLog siraLog, BloomPrePassRendererSO bloomPrepassRenderer, BloomPrePassEffectContainerSO bloomPrePassEffectContainer)
+    public PlatformLoader(SiraLog siraLog)
     {
         _siraLog = siraLog;
-        _bloomPrepassRenderer = bloomPrepassRenderer;
-        _bloomPrePassEffectContainer = bloomPrePassEffectContainer;
-        _pathTaskPairs = new Dictionary<string, Task<CustomPlatform?>>();
     }
 
     /// <summary>
@@ -83,7 +79,7 @@ public class PlatformLoader
             if (legacyPlatform == null)
             {
                 // No CustomPlatform component, abort
-                UnityEngine.Object.Destroy(platformPrefab);
+                Object.Destroy(platformPrefab);
                 _siraLog.Error($"AssetBundle does not contain a CustomPlatform:{Environment.NewLine}{fullPath}");
                 return null;
             }
@@ -94,14 +90,24 @@ public class PlatformLoader
             customPlatform.platAuthor = legacyPlatform.platAuthor;
             customPlatform.hideDefaultPlatform = true;
             // Remove old platform data
-            UnityEngine.Object.Destroy(legacyPlatform);
+            Object.Destroy(legacyPlatform);
         }
 
-        foreach (var camera in platformPrefab.GetComponentsInChildren<Camera>(true))
+        var cameras = platformPrefab.GetComponentsInChildren<Camera>(true);
+        if (cameras is not [])
         {
-            var bloomPrePass = camera.gameObject.AddComponent<BloomPrePass>();
-            bloomPrePass._bloomPrepassRenderer = _bloomPrepassRenderer;
-            bloomPrePass._bloomPrePassEffectContainer = _bloomPrePassEffectContainer;
+            var mainBloomPrePass = FindBloomPrePass();
+            if (mainBloomPrePass == null)
+            {
+                _siraLog.Critical("Couldn't find bloomPrePass base for included cameras");
+                return null;
+            }
+            foreach (var camera in cameras)
+            {
+                var bloomPrePass = camera.gameObject.AddComponent<BloomPrePass>();
+                bloomPrePass._bloomPrepassRenderer = mainBloomPrePass.renderer;
+                bloomPrePass._bloomPrePassEffectContainer = mainBloomPrePass.container;
+            }
         }
 
         customPlatform.platHash = await Task.Run(() => ComputeHash(bundleBytes));
@@ -139,4 +145,12 @@ public class PlatformLoader
         }
         else _siraLog.Debug("All shaders replaced!");
     }
+
+    private static BloomPrePass? FindBloomPrePass() => Object
+        .FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+        .Select(c => c.GetComponent<BloomPrePass>())
+        .FirstOrDefault(bloomPrepass => 
+            bloomPrepass != null
+            && bloomPrepass.renderer != null
+            && bloomPrepass.container != null);
 }

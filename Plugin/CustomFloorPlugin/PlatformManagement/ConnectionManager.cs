@@ -1,5 +1,6 @@
 ﻿using System;
 using SiraUtil.Logging;
+using SongCore;
 using Zenject;
 
 namespace CustomFloorPlugin.PlatformManagement;
@@ -12,19 +13,23 @@ internal class ConnectionManager : IInitializable, IDisposable
 {
     private readonly SiraLog _siraLog;
     private readonly PlatformManager _platformManager;
+    private readonly CapabilityRegistry _capabilityRegistry;
 
-    public ConnectionManager(SiraLog siraLog, PlatformManager platformManager)
+    public ConnectionManager(SiraLog siraLog, PlatformManager platformManager, CapabilityRegistry capabilityRegistry)
     {
         _siraLog = siraLog;
         _platformManager = platformManager;
+        _capabilityRegistry = capabilityRegistry;
     }
 
     public void Initialize()
     {
-        if (InstalledMods.Cinema)
-        {
-            InitializeCinemaConnection();
-        }
+        // todo - cinema will not be available on this version of beat saber until a rewrite is made or let's hope
+        //      - that the theatre devs come up with an idea to get around this dependency if they haven't already
+        // if (InstalledMods.Cinema)
+        // {
+        //     InitializeCinemaConnection();
+        // }
         if (InstalledMods.SongCore)
         {
             InitializeSongCoreConnection();
@@ -33,27 +38,29 @@ internal class ConnectionManager : IInitializable, IDisposable
 
     public void Dispose()
     {
-        if (InstalledMods.Cinema)
-            DisposeCinemaConnection();
+        // todo - cinema
+        // if (InstalledMods.Cinema)
+        //     DisposeCinemaConnection();
         if (InstalledMods.SongCore)
             DisposeSongCoreConnection();
     }
 
     // IMPORTANT !!!
     // Make sure to check SongCore and Cinema respectively are installed before calling the following methods
-    private void InitializeSongCoreConnection() => SongCore.Collections.RegisterCapability("Custom Platforms");
-    private void DisposeSongCoreConnection() => SongCore.Collections.DeregisterCapability("Custom Platforms");
+    private void InitializeSongCoreConnection() => _capabilityRegistry.Register("Custom Platforms");
+    private void DisposeSongCoreConnection() => _capabilityRegistry.Unregister("Custom Platforms");
+    
+    // todo - cinema
+    // private void InitializeCinemaConnection() => BeatSaberCinema.Events.AllowCustomPlatform += OnCinemaEvent;
+    // private void DisposeCinemaConnection() => BeatSaberCinema.Events.AllowCustomPlatform -= OnCinemaEvent;
 
-    private void InitializeCinemaConnection() => BeatSaberCinema.Events.AllowCustomPlatform += OnCinemaEvent;
-    private void DisposeCinemaConnection() => BeatSaberCinema.Events.AllowCustomPlatform -= OnCinemaEvent;
-
-    private void OnCinemaEvent(bool allowPlatform)
-    {
-        if (!allowPlatform)
-        {
-            // Setting this will make the platform spawner use the default platform
-            _siraLog.Debug("Setting platform to default for Cinema.");
-            _platformManager.APIRequestedPlatform = _platformManager.DefaultPlatform;
-        }
-    }
+    // private void OnCinemaEvent(bool allowPlatform)
+    // {
+    //     if (!allowPlatform)
+    //     {
+    //         // Setting this will make the platform spawner use the default platform
+    //         _siraLog.Debug("Setting platform to default for Cinema.");
+    //         _platformManager.APIRequestedPlatform = _platformManager.DefaultPlatform;
+    //     }
+    // }
 }

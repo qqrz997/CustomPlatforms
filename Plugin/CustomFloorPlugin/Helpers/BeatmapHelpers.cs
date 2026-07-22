@@ -6,8 +6,8 @@ namespace CustomFloorPlugin.Helpers;
 
 internal static class BeatmapHelpers
 {
-    public static bool HasRotationEvents(this StandardLevelScenesTransitionSetupDataSO setupData) =>
-        setupData.beatmapKey.beatmapCharacteristic.containsRotationEvents;
+    public static bool HasRotationEvents(this StandardLevelScenesTransitionSetupData setupData) =>
+        setupData.beatmapKey.characteristic.ContainsRotationEvents();
     
     public static bool RequiresAny(this BeatmapKey beatmapKey, params IEnumerable<string> requirementNames) => 
         InstalledMods.SongCore && beatmapKey.MapHasAnyRequirement(requirementNames);

@@ -106,7 +106,7 @@ public sealed class PlatformManager : IAsyncInitializable, IDisposable
             return ActivePlatform;
         }
 
-        if (container.HasBinding<MultiplayerLevelScenesTransitionSetupDataSO>())
+        if (container.HasBinding<MultiplayerLevelScenesTransitionSetupData>())
         {
             _assetLoader.MultiplayerLightEffects.PlatformDisabled();
         }

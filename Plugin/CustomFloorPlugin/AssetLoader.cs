@@ -1,37 +1,40 @@
-﻿using System.Collections.Generic;
-using System.Globalization;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-
 using CustomFloorPlugin.Helpers;
 using CustomFloorPlugin.Models;
 using IPA.Utilities;
-
 using JetBrains.Annotations;
-
+using SiraUtil.Logging;
 using UnityEngine;
-
 using Zenject;
 
 
 namespace CustomFloorPlugin;
 
 /// <summary>
-/// Loads all images and creates the heart and a replacement for the default players place
+/// Loads all images
 /// </summary>
 [UsedImplicitly]
-public class AssetLoader(DiContainer container, Assembly assembly, [Inject(Id = "CustomPlatforms")] Transform anchor, MaterialSwapper materialSwapper)
+public class AssetLoader
 {
-    private readonly Transform _anchor = anchor;
-    private readonly DiContainer _container = container;
-    private readonly Assembly _assembly = assembly;
-    private readonly MaterialSwapper _materialSwapper = materialSwapper;
+    private readonly Transform _anchor;
+    private readonly DiContainer _container;
+    private readonly Assembly _assembly;
+    private readonly MaterialSwapper _materialSwapper;
 
-    /// <summary>
-    /// Used as a players place replacement in platform preview
-    /// </summary>
-    internal GameObject PlayersPlace => _playersPlace ??= CreatePlayersPlace();
-    private GameObject? _playersPlace;
+    public AssetLoader(
+        DiContainer container, 
+        Assembly assembly, 
+        [Inject(Id = "CustomPlatforms")] Transform anchor,
+        MaterialSwapper materialSwapper)
+    {
+        _anchor = anchor;
+        _container = container;
+        _assembly = assembly;
+        _materialSwapper = materialSwapper;
+    }
 
     /// <summary>
     /// The cover for the default platform
@@ -74,14 +77,26 @@ public class AssetLoader(DiContainer container, Assembly assembly, [Inject(Id = 
     /// </summary>
     internal class LightEffects : MonoBehaviour, INotifyPlatformEnabled, INotifyPlatformDisabled
     {
-        private readonly SimpleColorSO _simpleLightColor0 = ScriptableObject.CreateInstance<SimpleColorSO>();
-        private readonly SimpleColorSO _simpleLightColor1 = ScriptableObject.CreateInstance<SimpleColorSO>();
-        private readonly SimpleColorSO _simpleHighlightColor0 = ScriptableObject.CreateInstance<SimpleColorSO>();
-        private readonly SimpleColorSO _simpleHighlightColor1 = ScriptableObject.CreateInstance<SimpleColorSO>();
-        private readonly SimpleColorSO _simpleLightColor0Boost = ScriptableObject.CreateInstance<SimpleColorSO>();
-        private readonly SimpleColorSO _simpleLightColor1Boost = ScriptableObject.CreateInstance<SimpleColorSO>();
-        private readonly SimpleColorSO _simpleHighlightColor0Boost = ScriptableObject.CreateInstance<SimpleColorSO>();
-        private readonly SimpleColorSO _simpleHighlightColor1Boost = ScriptableObject.CreateInstance<SimpleColorSO>();
+        private SimpleColorSO _simpleLightColor0 = null!;
+        private SimpleColorSO _simpleLightColor1 = null!;
+        private SimpleColorSO _simpleHighlightColor0 = null!;
+        private SimpleColorSO _simpleHighlightColor1 = null!;
+        private SimpleColorSO _simpleLightColor0Boost = null!;
+        private SimpleColorSO _simpleLightColor1Boost = null!;
+        private SimpleColorSO _simpleHighlightColor0Boost = null!;
+        private SimpleColorSO _simpleHighlightColor1Boost = null!;
+
+        private void Awake()
+        {
+            _simpleLightColor0 = ScriptableObject.CreateInstance<SimpleColorSO>();
+            _simpleLightColor1 = ScriptableObject.CreateInstance<SimpleColorSO>();
+            _simpleHighlightColor0 = ScriptableObject.CreateInstance<SimpleColorSO>();
+            _simpleHighlightColor1 = ScriptableObject.CreateInstance<SimpleColorSO>();
+            _simpleLightColor0Boost = ScriptableObject.CreateInstance<SimpleColorSO>();
+            _simpleLightColor1Boost = ScriptableObject.CreateInstance<SimpleColorSO>();
+            _simpleHighlightColor0Boost = ScriptableObject.CreateInstance<SimpleColorSO>();
+            _simpleHighlightColor1Boost = ScriptableObject.CreateInstance<SimpleColorSO>();
+        }
 
         private BeatmapCallbacksController _beatmapCallbacksController = null!;
         private LightWithIdManager _lightWithIdManager = null!;

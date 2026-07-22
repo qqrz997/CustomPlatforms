@@ -18,28 +18,24 @@ internal class AppInstaller : Installer
     private readonly Assembly _assembly;
     private readonly PluginConfig _config;
     private readonly MirrorRendererSO _mirrorRenderer;
-    private readonly BloomPrePassRendererSO _bloomPrePassRenderer;
-    private readonly BloomPrePassEffectContainerSO _bloomPrePassEffectContainer;
     private readonly BoolSO _postProcessEnabled;
 
     public AppInstaller(Assembly assembly, PluginConfig config)
     {
         _assembly = assembly;
         _config = config;
-        _mirrorRenderer = Resources.FindObjectsOfTypeAll<MirrorRendererSO>().FirstOrDefault();
-        _bloomPrePassRenderer = _mirrorRenderer._bloomPrePassRenderer;
-        _bloomPrePassEffectContainer = Resources.FindObjectsOfTypeAll<BloomPrePassEffectContainerSO>().FirstOrDefault();
-        _postProcessEnabled = Resources.FindObjectsOfTypeAll<MainEffectContainerSO>().FirstOrDefault()._postProcessEnabled;
+        _mirrorRenderer = Resources.FindObjectsOfTypeAll<MirrorRendererSO>().First();
+        _postProcessEnabled = Resources.FindObjectsOfTypeAll<MainEffectContainerSO>().First()._postProcessEnabled;
     }
 
     public override void InstallBindings()
     {
         Container.BindInstance(_config).AsSingle();
         Container.BindInstance(_mirrorRenderer).AsSingle().IfNotBound();
-        Container.BindInstance(_bloomPrePassRenderer).AsSingle().IfNotBound();
-        Container.BindInstance(_bloomPrePassEffectContainer).AsSingle().IfNotBound();
         Container.BindInstance(_postProcessEnabled).WithId("PostProcessEnabled").AsSingle().IfNotBound();
-        Container.BindInstance(new GameObject("CustomPlatforms").transform).WithId("CustomPlatforms").AsSingle();
+        var customPlatformsRoot = new GameObject("CustomPlatforms");
+        Object.DontDestroyOnLoad(customPlatformsRoot);
+        Container.BindInstance(customPlatformsRoot.transform).WithId("CustomPlatforms").AsSingle();
         Container.Bind<MaterialSwapper>().AsSingle();
         Container.BindInterfacesAndSelfTo<GameAssets>().AsSingle();
         
