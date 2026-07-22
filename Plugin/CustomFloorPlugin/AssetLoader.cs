@@ -67,68 +67,7 @@ public class AssetLoader(DiContainer container, Assembly assembly, [Inject(Id = 
         return lightEffects.AddComponent<LightEffects>();
     }
 
-    private GameObject CreatePlayersPlace()
-    {
-        GameObject playersPlaceCube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        playersPlaceCube.SetActive(false);
-        Transform playersPlaceCubeTransform = playersPlaceCube.transform;
-        playersPlaceCubeTransform.SetParent(_anchor);
-        MeshRenderer cubeRenderer = playersPlaceCube.GetComponent<MeshRenderer>();
-        cubeRenderer.material = _materialSwapper.DarkEnvSimpleMaterial;
-        playersPlaceCubeTransform.localPosition = new Vector3(0f, -50.0075f, 0f);
-        playersPlaceCubeTransform.localScale = new Vector3(3f, 100f, 2f);
-        playersPlaceCube.name = "PlayersPlace";
-
-        GameObject playersPlaceMirror = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        Transform playersPlaceMirrorTransform = playersPlaceMirror.transform;
-        playersPlaceMirror.name = "Mirror";
-        playersPlaceMirrorTransform.SetParent(playersPlaceCubeTransform);
-        playersPlaceMirrorTransform.localScale = new Vector3(0.1f, 0f, 0.1f);
-        playersPlaceMirrorTransform.localPosition = new Vector3(0f, 0.5001f, 0f);
-        TrackMirror trackMirror = playersPlaceMirror.AddComponent<TrackMirror>();
-        trackMirror.PlatformEnabled(_container);
-
-        GameObject playersPlaceFrame = new("Frame");
-        playersPlaceFrame.transform.SetParent(playersPlaceCubeTransform);
-        playersPlaceFrame.AddComponent<MeshRenderer>();
-        MeshFilter meshFilter = playersPlaceFrame.AddComponent<MeshFilter>();
-        meshFilter.mesh = ParseMesh("CustomFloorPlugin.Assets.PlayersPlace.mesh");
-        TubeLight tubeLight = playersPlaceFrame.AddComponent<TubeLight>();
-        tubeLight.color = Color.blue;
-        tubeLight.PlatformEnabled(_container);
-
-        return playersPlaceCube;
-    }
-
     private Stream GetEmbeddedResource(string name) => _assembly.GetManifestResourceStream(name)!;
-
-    private Mesh ParseMesh(string resourcePath)
-    {
-        using Stream manifestResourceStream = GetEmbeddedResource(resourcePath);
-        using StreamReader streamReader = new(manifestResourceStream);
-
-        string meshFile = streamReader.ReadToEnd();
-        string[] meshSplit = meshFile.Split('|');
-        string[] verticesRaw = meshSplit[0].Split('/');
-        string[] trianglesRaw = meshSplit[1].Split('/');
-
-        int i = 0;
-        string[][] strVector3S = new string[verticesRaw.Length][];
-        foreach (string vector3 in verticesRaw)
-            strVector3S[i++] = vector3.Split(',');
-
-        i = 0;
-        Vector3[] vertices = new Vector3[strVector3S.Length];
-        foreach (string[] strVector3 in strVector3S)
-            vertices[i++] = new Vector3(float.Parse(strVector3[0], NumberFormatInfo.InvariantInfo), float.Parse(strVector3[1], NumberFormatInfo.InvariantInfo), float.Parse(strVector3[2], NumberFormatInfo.InvariantInfo));
-
-        i = 0;
-        int[] triangles = new int[trianglesRaw.Length];
-        foreach (string strInt in trianglesRaw)
-            triangles[i++] = int.Parse(strInt, NumberFormatInfo.InvariantInfo);
-
-        return new Mesh { vertices = vertices, triangles = triangles };
-    }
 
     /// <summary>
     /// Replacement for the missing light effects in multiplayer games

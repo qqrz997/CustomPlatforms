@@ -4,20 +4,20 @@ using CustomFloorPlugin.Models;
 
 namespace CustomFloorPlugin.PlatformManagement;
 
-public sealed class MenuEnvironmentHider : IEnvironmentHider
+internal sealed class MenuEnvironmentHider : IEnvironmentHider
 {
     private readonly PlatformManager _platformManager;
     private readonly IEnvironmentObjectSource _environmentObjectSource;
-    private readonly AssetLoader _assetLoader;
-
+    private readonly PlayersPlaceManager _playersPlaceManager;
+    
     public MenuEnvironmentHider(
         PlatformManager platformManager,
         IEnvironmentObjectSource environmentObjectSource,
-        AssetLoader assetLoader)
+        PlayersPlaceManager playersPlaceManager)
     {
         _platformManager = platformManager;
         _environmentObjectSource = environmentObjectSource;
-        _assetLoader = assetLoader;
+        _playersPlaceManager = playersPlaceManager;
     }
 
     public async Task HideObjectsForPlatform(CustomPlatform platform)
@@ -28,6 +28,6 @@ public sealed class MenuEnvironmentHider : IEnvironmentHider
         bool isCustomPlatform = _platformManager.DefaultPlatform != platform;
         _environmentObjectSource.AlwaysHide.SetActive(!isCustomPlatform);
         
-        _assetLoader.PlayersPlace.SetActive(isCustomPlatform && !platform.hideDefaultPlatform);
+        _playersPlaceManager.SetActive(isCustomPlatform && !platform.hideDefaultPlatform);
     }
 }

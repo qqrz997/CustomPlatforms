@@ -16,7 +16,8 @@ internal class MenuInstaller : Installer
         Container.BindInterfacesAndSelfTo<MenuEnvironmentGrabber>().AsSingle();
         Container.BindInterfacesTo<MenuPlatformSpawner>().AsSingle();
         Container.BindInterfacesTo<MenuEnvironmentHider>().AsSingle();
-            
+        Container.Bind<PlayersPlaceManager>().AsSingle();
+        
         Container.BindInterfacesTo<LobbyPlatformController>().AsSingle();
 
         Container.BindInterfacesTo<PlatformFileUpdater>().AsSingle();
